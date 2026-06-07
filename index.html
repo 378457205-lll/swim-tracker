@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="游泳记录">
+<meta name="theme-color" content="#0b3d5c">
+<title>🌊 游泳记录</title>
+<style>
+/* ================================================================
+   CSS 变量 & 全局重置
+   ================================================================ */
+:root {
+  --ocean-900: #0a2a3f;
+  --ocean-800: #0d3b5c;
+  --ocean-700: #12557e;
+  --ocean-600: #1677a6;
+  --ocean-500: #1a9ed4;
+  --ocean-400: #34b8eb;
+  --ocean-300: #6dd5f5;
+  --ocean-200: #a8e8fb;
+  --ocean-100: #ddf4fd;
+  --ocean-50:  #f2fafe;
+
+  --coral:    #ff6b6b;
+  --coral-hover: #e55a5a;
+  --gold:     #f4a742;
+  --green:    #10b981;
+
+  --text:      #1a2e3f;
+  --text-mid:  #567188;
+  --text-light:#8aa0b5;
+  --border:    #dce8f0;
+
+  --radius-xl: 20px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+
+  --shadow-sm: 0 1px 2px rgba(10,42,63,.06);
+  --shadow-md: 0 4px 16px rgba(10,42,63,.08), 0 1px 4px rgba(10,42,63,.04);
+  --shadow-lg: 0 12px 32px rgba(10,42,63,.12), 0 2px 8px rgba(10,42,63,.06);
+  --shadow-glow: 0 0 0 3px rgba(26,158,212,.15);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", sans-serif;
+  background: linear-gradient(180deg, #e8f4fa 0%, #f6fafd 30%, #f0f7fc 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  min-height: 100dvh;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 顶部波浪背景装饰 */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 280px;
+  background: linear-gradient(160deg, var(--ocean-800) 0%, var(--ocean-700) 40%, var(--ocean-600) 100%);
+  z-index: -1;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23fff' d='M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,213.3C672,224,768,224,864,202.7C960,181,1056,139,1152,128C1248,117,1344,139,1392,149.3L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23fff' d='M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,213.3C672,224,768,224,864,202.7C960,181,1056,139,1152,128C1248,117,1344,139,1392,149.3L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+/* ================================================================
+   布局容器
+   ================================================================ */
+.container {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 0 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ================================================================
+   页头
+   ================================================================ */
+.header {
+  text-align: center;
+  padding: 32px 0 8px;
+  position: relative;
+}
+.header-icon {
+  display: inline-block;
+  font-size: 2.6rem;
+  margin-bottom: 4px;
+  animation: float 3s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(10,42,63,.2));
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+.header h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: .04em;
+  text-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.header-sub {
+  font-size: .78rem;
+  color: rgba(255,255,255,.8);
+  font-weight: 400;
+  margin-top: 2px;
+}
+
+/* ================================================================
+   卡片容器
+   ================================================================ */
+.card {
+  background: rgba(255,255,255,.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--radius-lg);
+  padding: 18px 16px;
+  box-shadow: var(--shadow-md);
+  border: 1px solid rgba(255,255,255,.6);
+  transition: transform .2s, box-shadow .2s;
+}
+
+.card-title {
+  font-size: .95rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ocean-800);
+  letter-spacing: .01em;
+}
+.card-title::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 18px;
+  background: linear-gradient(180deg, var(--ocean-500), var(--ocean-400));
+  border-radius: 2px;
+}
+
+/* ================================================================
+   统计区
+   ================================================================ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.stat-item {
+  text-align: center;
+  padding: 16px 6px 14px;
+  border-radius: var(--radius-md);
+  position: relative;
+  overflow: hidden;
+  transition: transform .2s;
+  cursor: default;
+}
+.stat-item:active { transform: scale(.96); }
+
+.stat-item:nth-child(1) {
+  background: linear-gradient(145deg, #e8f7fe 0%, #d4eefe 100%);
+  box-shadow: 0 2px 12px rgba(22,119,166,.08);
+}
+.stat-item:nth-child(2) {
+  background: linear-gradient(145deg, #e6fdf4 0%, #d1fae5 100%);
+  box-shadow: 0 2px 12px rgba(16,185,129,.08);
+}
+.stat-item:nth-child(3) {
+  background: linear-gradient(145deg, #fef3e4 0%, #fde8ce 100%);
+  box-shadow: 0 2px 12px rgba(244,167,66,.08);
+}
+
+.stat-icon {
+  font-size: 1.3rem;
+  margin-bottom: 4px;
+}
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+.stat-item:nth-child(1) .stat-value { color: var(--ocean-700); }
+.stat-item:nth-child(2) .stat-value { color: #0d8a5e; }
+.stat-item:nth-child(3) .stat-value { color: #c47d1e; }
+
+.stat-label {
+  font-size: .73rem;
+  color: var(--text-mid);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+/* ================================================================
+   自动生成的训练总结区
+   ================================================================ */
+.summary-card {
+  background: linear-gradient(155deg, rgba(255,255,255,.9) 0%, rgba(240,248,252,.9) 100%);
+}
+.summary-empty {
+  text-align: center;
+  padding: 16px 8px;
+  color: var(--text-light);
+  font-size: .85rem;
+}
+.summary-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 总结中的高亮数据条 */
+.summary-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.summary-highlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .8rem;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-weight: 500;
+  background: #f0f7fc;
+  color: var(--text-mid);
+}
+.summary-highlight strong {
+  color: var(--ocean-700);
+  font-weight: 700;
+}
+.summary-highlight.accent {
+  background: linear-gradient(135deg, #e8f7fe, #ddf4fd);
+  color: var(--ocean-700);
+}
+
+/* 心得汇总列表 */
+.summary-notes-title {
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--ocean-800);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.summary-notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.summary-note-item {
+  font-size: .82rem;
+  color: var(--text);
+  padding: 10px 12px;
+  background: #f8fafc;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--ocean-300);
+  line-height: 1.5;
+}
+.summary-note-item .note-date {
+  font-size: .72rem;
+  color: var(--text-light);
+  display: block;
+  margin-bottom: 2px;
+}
+
+/* 趋势小箭头 */
+.trend-up   { color: var(--green); }
+.trend-down { color: var(--coral); }
+.trend-flat { color: var(--text-light); }
+
+/* ================================================================
+   表单区
+   ================================================================ */
+.form-row {
+  display: flex;
+  gap: 10px;
+}
+.form-row .form-group { flex: 1; margin-bottom: 0; }
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.form-group label {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--text-mid);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: .93rem;
+  font-family: inherit;
+  outline: none;
+  transition: all .25s;
+  background: #f8fafc;
+  color: var(--text);
+}
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #bcc8d4;
+}
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: var(--ocean-500);
+  background: #fff;
+  box-shadow: var(--shadow-glow);
+}
+.form-group textarea {
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.55;
+}
+
+/* 校验错误态 */
+.form-group input.invalid,
+.form-group textarea.invalid {
+  border-color: var(--coral);
+  background: #fffafa;
+  animation: shake .4s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-4px); }
+  40%       { transform: translateX(4px); }
+  60%       { transform: translateX(-3px); }
+  80%       { transform: translateX(3px); }
+}
+.err-msg {
+  font-size: .73rem;
+  color: var(--coral);
+  min-height: 17px;
+  line-height: 1.3;
+}
+
+/* ================================================================
+   按钮
+   ================================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 11px 22px;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  font-family: inherit;
+  letter-spacing: .01em;
+  position: relative;
+  overflow: hidden;
+}
+.btn:active { transform: scale(.96); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--ocean-600) 0%, var(--ocean-700) 100%);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(18,85,126,.3);
+}
+.btn-primary:hover {
+  box-shadow: 0 6px 20px rgba(18,85,126,.4);
+  transform: translateY(-1px);
+}
+.btn-primary:active { transform: scale(.96) translateY(0); }
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--coral) 0%, #e04e4e 100%);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(255,107,107,.3);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-mid);
+  border: 1.5px solid var(--border);
+}
+.btn-ghost:hover { background: #f1f6fa; border-color: #c8d6e0; }
+
+.btn-sm { padding: 7px 14px; font-size: .8rem; border-radius: var(--radius-sm); }
+.btn-block { width: 100%; }
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* ================================================================
+   历史记录列表
+   ================================================================ */
+.record-list { display: flex; flex-direction: column; gap: 10px; }
+
+.record-item {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  transition: all .25s;
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+.record-item:active { transform: scale(.985); }
+
+/* 时间线左侧色条 */
+.record-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 14px; bottom: 14px;
+  width: 4px;
+  background: linear-gradient(180deg, var(--ocean-500), var(--ocean-300));
+  border-radius: 0 2px 2px 0;
+}
+
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-left: 10px;
+}
+.record-date {
+  font-size: .78rem;
+  color: var(--text-mid);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.record-date-badge {
+  font-size: .7rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.record-date-badge.today     { background: #fef3c7; color: #b45309; }
+.record-date-badge.yesterday { background: #e8f4fa; color: var(--ocean-700); }
+
+.record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 6px;
+  padding-left: 10px;
+}
+.record-meta .tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .8rem;
+  padding: 5px 10px;
+  background: #f4f8fb;
+  border-radius: var(--radius-sm);
+  color: var(--text-mid);
+  font-weight: 500;
+}
+.record-meta .tag strong {
+  color: var(--text);
+  font-weight: 700;
+}
+.record-meta .tag.pace {
+  background: linear-gradient(135deg, #e8f7fe, #ddf4fd);
+  color: var(--ocean-700);
+}
+.record-meta .tag.pace strong { color: var(--ocean-800); }
+
+.record-note {
+  font-size: .88rem;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding: 8px 10px 0;
+  line-height: 1.55;
+}
+.record-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 6px 0;
+  border-top: 1px solid #f0f4f8;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 36px 16px;
+  color: var(--text-light);
+}
+.empty-state .empty-icon {
+  font-size: 3.5rem;
+  display: block;
+  margin-bottom: 10px;
+  animation: float 3s ease-in-out infinite;
+}
+
+/* ================================================================
+   Toast
+   ================================================================ */
+.toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  padding: 12px 22px;
+  border-radius: 24px;
+  font-size: .82rem;
+  font-weight: 600;
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: all .35s cubic-bezier(.4,0,.2,1);
+  max-width: 90vw;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18);
+  backdrop-filter: blur(8px);
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+.toast.success { background: rgba(16,185,129,.95); color: #fff; }
+.toast.error   { background: rgba(255,107,107,.95); color: #fff; }
+.toast.info    { background: rgba(30,46,63,.92); color: #fff; }
+
+/* ================================================================
+   确认弹窗
+   ================================================================ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10,30,50,.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 998;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+.overlay.show { opacity: 1; pointer-events: auto; }
+.dialog {
+  background: #fff;
+  border-radius: var(--radius-xl);
+  padding: 28px 24px 22px;
+  width: 88%;
+  max-width: 340px;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  transform: scale(.9);
+  transition: transform .3s cubic-bezier(.4,0,.2,1);
+}
+.overlay.show .dialog { transform: scale(1); }
+.dialog-icon {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+.dialog p {
+  margin-bottom: 20px;
+  font-size: .93rem;
+  color: var(--text);
+  font-weight: 500;
+}
+.dialog p small {
+  font-size: .78rem;
+  color: var(--text-light);
+  display: block;
+  margin-top: 4px;
+}
+.dialog .btn { margin: 0 6px; }
+
+/* ================================================================
+   响应式微调
+   ================================================================ */
+@media (max-width: 380px) {
+  .container { padding: 0 10px 32px; gap: 12px; }
+  .card { padding: 14px 12px; }
+  .stats-grid { gap: 6px; }
+  .stat-value { font-size: 1.5rem; }
+  .stat-item { padding: 12px 4px 10px; }
+  .form-row { flex-direction: column; gap: 0; }
+  .record-meta { gap: 6px; }
+  .record-meta .tag { font-size: .76rem; padding: 4px 8px; }
+  .summary-highlights { gap: 6px; }
+}
+@media (min-width: 420px) {
+  .header { padding: 40px 0 12px; }
+  .header h1 { font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ===== 页头 ===== -->
+  <div class="header">
+    <div class="header-icon">🌊</div>
+    <h1>游泳记录</h1>
+    <p class="header-sub">每一次入水，都值得被记住</p>
+  </div>
+
+  <!-- ===== 一、统计区 ===== -->
+  <div class="card">
+    <div class="card-title">数据总览</div>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-icon">🏊</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-label">历史总次数</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">📅</div>
+        <div class="stat-value" id="statWeek">0</div>
+        <div class="stat-label">本周次数</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-icon">📆</div>
+        <div class="stat-value" id="statMonth">0</div>
+        <div class="stat-label">本月次数</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 二、自动生成的训练总结（由所有记录心得汇总而成） ===== -->
+  <div class="card summary-card" id="summaryCard">
+    <div class="card-title">📝 训练总结 <span style="font-weight:400;font-size:.73rem;color:var(--text-light);">（自动汇总）</span></div>
+    <div id="summaryContent">
+      <!-- JS 动态渲染 -->
+    </div>
+  </div>
+
+  <!-- ===== 三、新增 / 编辑表单 ===== -->
+  <div class="card" id="formCard">
+    <div class="card-title" id="formTitle">新增记录</div>
+    <form id="recordForm" novalidate>
+      <input type="hidden" id="editId">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="distance">🏊 游泳距离（米）</label>
+          <input type="number" id="distance" placeholder="例：1000" min="1" step="1" inputmode="numeric">
+          <div class="err-msg" id="errDistance"></div>
+        </div>
+        <div class="form-group">
+          <label for="duration">⏱ 游泳时长（分钟）</label>
+          <input type="number" id="duration" placeholder="例：45" min="1" step="1" inputmode="numeric">
+          <div class="err-msg" id="errDuration"></div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="note">💬 游泳心得</label>
+        <textarea id="note" placeholder="记录今天的感受、进步、技巧心得…"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-block" id="submitBtn">保存记录</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="cancelEditBtn" style="display:none;">取消</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ===== 四、历史记录列表 ===== -->
+  <div class="card">
+    <div class="card-title">历史记录 <span style="font-weight:400;font-size:.78rem;color:var(--text-light);" id="recordCount"></span></div>
+    <div class="record-list" id="recordList"></div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- 删除确认弹窗 -->
+<div class="overlay" id="confirmOverlay">
+  <div class="dialog">
+    <div class="dialog-icon">🗑️</div>
+    <p>确定要删除这条记录吗？<small>删除后将无法恢复</small></p>
+    <button class="btn btn-ghost btn-sm" id="confirmCancel">取消</button>
+    <button class="btn btn-danger btn-sm" id="confirmDelete">确认删除</button>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   游泳记录统计工具 — 原生 JavaScript
+   数据持久化：LocalStorage  |  训练总结：由记录心得自动汇总生成
+   ================================================================ */
+
+// -------------------- 常量 --------------------
+var STORAGE_KEY = 'swimRecords_v3';
+
+// -------------------- DOM 引用 --------------------
+var form          = document.getElementById('recordForm');
+var editIdInput   = document.getElementById('editId');
+var distanceInput = document.getElementById('distance');
+var durationInput = document.getElementById('duration');
+var noteInput     = document.getElementById('note');
+var submitBtn     = document.getElementById('submitBtn');
+var cancelBtn     = document.getElementById('cancelEditBtn');
+var formTitle     = document.getElementById('formTitle');
+var errDistance   = document.getElementById('errDistance');
+var errDuration   = document.getElementById('errDuration');
+
+var statTotal     = document.getElementById('statTotal');
+var statWeek      = document.getElementById('statWeek');
+var statMonth     = document.getElementById('statMonth');
+
+var recordList    = document.getElementById('recordList');
+var recordCount   = document.getElementById('recordCount');
+var summaryContent = document.getElementById('summaryContent');
+
+var toast          = document.getElementById('toast');
+var confirmOverlay = document.getElementById('confirmOverlay');
+var confirmCancel  = document.getElementById('confirmCancel');
+var confirmDelete  = document.getElementById('confirmDelete');
+
+var pendingDeleteId = null;
+
+// ===================== 数据层 =====================
+
+function loadRecords() {
+  try { var r = localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : []; }
+  catch(e) { return []; }
+}
+
+function saveRecords(records) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
+
+// ===================== 工具函数 =====================
+
+function formatDate(date) {
+  var y = date.getFullYear();
+  var m = String(date.getMonth() + 1).padStart(2, '0');
+  var d = String(date.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + d;
+}
+
+function todayStr() {
+  return formatDate(new Date());
+}
+
+function yesterdayStr() {
+  var d = new Date(); d.setDate(d.getDate() - 1);
+  return formatDate(d);
+}
+
+/** 获取本周一的 YYYY-MM-DD */
+function thisMondayStr() {
+  var now = new Date();
+  var dow = now.getDay() || 7;
+  var mon = new Date(now);
+  mon.setDate(now.getDate() - dow + 1);
+  return formatDate(mon);
+}
+
+/** 获取本月第一天的 YYYY-MM-DD */
+function thisMonthFirstStr() {
+  var now = new Date();
+  return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-01';
+}
+
+function isThisWeek(dateStr) {
+  var d = new Date(dateStr + 'T00:00:00');
+  var now = new Date();
+  var dow = now.getDay() || 7;
+  var mon = new Date(now);
+  mon.setDate(now.getDate() - dow + 1);
+  mon.setHours(0,0,0,0);
+  var nextMon = new Date(mon);
+  nextMon.setDate(mon.getDate() + 7);
+  return d >= mon && d < nextMon;
+}
+
+function isThisMonth(dateStr) {
+  var d = new Date(dateStr + 'T00:00:00');
+  var now = new Date();
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+}
+
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+// -------------------- Toast --------------------
+var toastTimer = null;
+function showToast(msg, type) {
+  if (toastTimer) clearTimeout(toastTimer);
+  toast.textContent = msg;
+  toast.className = 'toast ' + (type || 'info');
+  void toast.offsetWidth;
+  toast.classList.add('show');
+  toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
+}
+
+// ===================== 统计 =====================
+
+function updateStats() {
+  var records = loadRecords();
+  var total = records.length;
+  var wk = 0, mo = 0;
+  for (var i = 0; i < records.length; i++) {
+    if (isThisWeek(records[i].date)) wk++;
+    if (isThisMonth(records[i].date)) mo++;
+  }
+  animateNumber(statTotal, total);
+  animateNumber(statWeek, wk);
+  animateNumber(statMonth, mo);
+}
+
+function animateNumber(el, target) {
+  var cur = parseInt(el.textContent, 10) || 0;
+  if (cur === target) { el.textContent = target; return; }
+  var step = target > cur ? 1 : -1;
+  var diff = Math.abs(target - cur);
+  var interval = Math.max(30, 300 / (diff || 1));
+  var timer = setInterval(function(){
+    cur += step;
+    el.textContent = cur;
+    if (cur === target) clearInterval(timer);
+  }, interval);
+}
+
+// ===================== 自动生成训练总结 =====================
+
+/**
+ * 根据所有记录数据，自动生成训练总结
+ * 包含：累计数据、近期趋势、心得汇总
+ */
+function renderSummary() {
+  var records = loadRecords();
+
+  // 没有记录时显示引导文案
+  if (!records.length) {
+    summaryContent.innerHTML =
+      '<div class="summary-empty">' +
+      '🏊‍♂️ 开始记录你的第一次游泳吧<br>' +
+      '<span style="font-size:.78rem;">每次游泳的心得将自动汇总到这里</span>' +
+      '</div>';
+    return;
+  }
+
+  // 按日期排序
+  records.sort(function(a,b){ return b.date.localeCompare(a.date); });
+
+  // ---- 计算各项指标 ----
+  var totalDist = 0;
+  var totalDur  = 0;
+  var totalPace = 0; // 用于计算平均配速（每100m分钟数）
+  var paceCount = 0;
+  var bestPace = Infinity;
+  var bestPaceDist = 0;
+  var notesWithText = []; // 有心得的记录
+
+  var weekDist = 0, weekDur = 0;
+  var monthDist = 0, monthDur = 0;
+
+  var lastDate = records[0].date;
+  var firstDate = records[records.length - 1].date;
+
+  for (var i = 0; i < records.length; i++) {
+    var r = records[i];
+    totalDist += r.distance;
+    totalDur  += r.duration;
+
+    // 配速
+    if (r.distance > 0 && r.duration > 0) {
+      var pace = r.duration / (r.distance / 100);
+      totalPace += pace;
+      paceCount++;
+      if (pace < bestPace) {
+        bestPace = pace;
+        bestPaceDist = r.distance;
+      }
+    }
+
+    // 本周
+    if (isThisWeek(r.date)) {
+      weekDist += r.distance;
+      weekDur  += r.duration;
+    }
+    // 本月
+    if (isThisMonth(r.date)) {
+      monthDist += r.distance;
+      monthDur  += r.duration;
+    }
+
+    // 收集有心得内容的记录（最多取最近 5 条）
+    if (r.note && r.note.trim()) {
+      notesWithText.push(r);
+    }
+  }
+
+  var avgDist = Math.round(totalDist / records.length);
+  var avgDur  = Math.round(totalDur  / records.length);
+  var avgPace = paceCount > 0 ? (totalPace / paceCount).toFixed(1) : null;
+  var totalKm = (totalDist / 1000).toFixed(1);
+
+  // ---- 构建总结 HTML ----
+  var html = '<div class="summary-body">';
+
+  // 高亮数据条
+  html += '<div class="summary-highlights">';
+  html += '<span class="summary-highlight accent">🏊 累计 <strong>' + totalKm + ' km</strong></span>';
+  html += '<span class="summary-highlight">📏 平均每次 <strong>' + avgDist + 'm</strong></span>';
+  html += '<span class="summary-highlight">⏱ 平均时长 <strong>' + avgDur + ' 分钟</strong></span>';
+  if (avgPace) {
+    html += '<span class="summary-highlight">⚡ 平均配速 <strong>' + avgPace + '′/100m</strong></span>';
+  }
+  if (bestPace < Infinity) {
+    html += '<span class="summary-highlight accent">🔥 最佳配速 <strong>' + bestPace.toFixed(1) + '′/100m</strong> (' + bestPaceDist + 'm)</span>';
+  }
+  html += '</div>';
+
+  // 本周 / 本月动态
+  if (weekDist > 0 || monthDist > 0) {
+    html += '<div class="summary-highlights">';
+    if (weekDist > 0) {
+      html += '<span class="summary-highlight">📅 本周 <strong>' + (weekDist / 1000).toFixed(1) + 'km / ' + weekDur + '分钟</strong></span>';
+    }
+    if (monthDist > 0) {
+      html += '<span class="summary-highlight">📆 本月 <strong>' + (monthDist / 1000).toFixed(1) + 'km / ' + monthDur + '分钟</strong></span>';
+    }
+    html += '</div>';
+  }
+
+  // 最近一次
+  var latest = records[0];
+  html += '<div style="font-size:.82rem;color:var(--text-mid);margin-top:4px;">';
+  html += '📌 最近一次：<strong>' + latest.date + '</strong> — ' + latest.distance + 'm / ' + latest.duration + '分钟';
+  if (latest.note) {
+    html += '，心得：' + escapeHTML(latest.note.length > 40 ? latest.note.slice(0, 40) + '…' : latest.note);
+  }
+  html += '</div>';
+
+  // 心得汇总
+  if (notesWithText.length > 0) {
+    // 最多展示最近 5 条
+    var showNotes = notesWithText.slice(0, 5);
+    html += '<div class="summary-notes-title">💬 近期心得回顾</div>';
+    html += '<div class="summary-notes-list">';
+    for (var j = 0; j < showNotes.length; j++) {
+      var n = showNotes[j];
+      html += '<div class="summary-note-item">';
+      html += '<span class="note-date">' + n.date + ' · ' + n.distance + 'm</span>';
+      html += escapeHTML(n.note);
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+
+  // 起止日期跨度
+  if (records.length >= 2) {
+    html += '<div style="font-size:.75rem;color:var(--text-light);margin-top:2px;">';
+    html += '📊 记录跨度：' + firstDate + ' → ' + lastDate + '（共 ' + records.length + ' 次）';
+    html += '</div>';
+  }
+
+  html += '</div>';
+  summaryContent.innerHTML = html;
+}
+
+// ===================== 表单校验 =====================
+
+function validateForm() {
+  var ok = true;
+  var dist = distanceInput.value.trim();
+  var dura = durationInput.value.trim();
+
+  if (dist === '') {
+    errDistance.textContent = '请输入游泳距离';
+    distanceInput.classList.add('invalid'); ok = false;
+  } else {
+    var dn = Number(dist);
+    if (isNaN(dn) || dn <= 0 || !isFinite(dn)) {
+      errDistance.textContent = '请输入有效的正数';
+      distanceInput.classList.add('invalid'); ok = false;
+    } else {
+      errDistance.textContent = '';
+      distanceInput.classList.remove('invalid');
+    }
+  }
+
+  if (dura === '') {
+    errDuration.textContent = '请输入游泳时长';
+    durationInput.classList.add('invalid'); ok = false;
+  } else {
+    var un = Number(dura);
+    if (isNaN(un) || un <= 0 || !isFinite(un)) {
+      errDuration.textContent = '请输入有效的正数';
+      durationInput.classList.add('invalid'); ok = false;
+    } else {
+      errDuration.textContent = '';
+      durationInput.classList.remove('invalid');
+    }
+  }
+
+  return ok;
+}
+
+// 输入时实时清除错误态
+distanceInput.addEventListener('input', function(){
+  if (distanceInput.classList.contains('invalid')) {
+    distanceInput.classList.remove('invalid');
+    errDistance.textContent = '';
+  }
+});
+durationInput.addEventListener('input', function(){
+  if (durationInput.classList.contains('invalid')) {
+    durationInput.classList.remove('invalid');
+    errDuration.textContent = '';
+  }
+});
+
+// ===================== 表单提交 =====================
+
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  if (!validateForm()) return;
+
+  var records = loadRecords();
+  var editId = editIdInput.value;
+
+  var record = {
+    id: editId || genId(),
+    date: editId ? null : todayStr(),
+    distance: Number(distanceInput.value.trim()),
+    duration: Number(durationInput.value.trim()),
+    note: noteInput.value.trim()
+  };
+
+  if (editId) {
+    for (var i = 0; i < records.length; i++) {
+      if (records[i].id === editId) {
+        record.date = records[i].date;
+        records[i] = record;
+        break;
+      }
+    }
+    showToast('记录已更新 ✓', 'success');
+  } else {
+    records.unshift(record);
+    showToast('记录已保存 ✓', 'success');
+  }
+
+  saveRecords(records);
+  resetForm();
+  renderAll();
+});
+
+// ===================== 取消编辑 =====================
+
+cancelBtn.addEventListener('click', resetForm);
+
+function resetForm() {
+  form.reset();
+  editIdInput.value = '';
+  submitBtn.textContent = '保存记录';
+  formTitle.textContent = '新增记录';
+  cancelBtn.style.display = 'none';
+  distanceInput.classList.remove('invalid');
+  durationInput.classList.remove('invalid');
+  errDistance.textContent = '';
+  errDuration.textContent = '';
+}
+
+// ===================== 列表渲染 =====================
+
+function renderRecords() {
+  var records = loadRecords();
+  recordCount.textContent = records.length ? '共 ' + records.length + ' 条' : '';
+
+  if (!records.length) {
+    recordList.innerHTML =
+      '<div class="empty-state">' +
+      '<span class="empty-icon">🏊‍♂️</span>' +
+      '<p>还没有游泳记录</p><p style="font-size:.8rem;">在上方添加你的第一条记录吧</p>' +
+      '</div>';
+    return;
+  }
+
+  records.sort(function(a,b){ return b.date.localeCompare(a.date) || b.id.localeCompare(a.id); });
+
+  var html = '';
+  var today = todayStr();
+  var yesterday = yesterdayStr();
+  for (var i = 0; i < records.length; i++) {
+    html += buildRecordHTML(records[i], today, yesterday);
+  }
+  recordList.innerHTML = html;
+  bindRecordEvents();
+}
+
+function buildRecordHTML(r, today, yesterday) {
+  var dateLabel = r.date;
+  var badgeClass = '';
+  if (r.date === today)           { dateLabel = '今天'; badgeClass = 'today'; }
+  else if (r.date === yesterday)  { dateLabel = '昨天'; badgeClass = 'yesterday'; }
+
+  var paceHTML = '';
+  if (r.duration > 0 && r.distance > 0) {
+    var paceVal = (r.duration / (r.distance / 100)).toFixed(1);
+    paceHTML = '<span class="tag pace">⚡ 配速 <strong>' + paceVal + '′ / 100m</strong></span>';
+  }
+
+  var km = '';
+  if (r.distance >= 1000) {
+    km = ' (' + (r.distance / 1000).toFixed(1) + 'km)';
+  }
+
+  return (
+    '<div class="record-item" data-id="' + r.id + '">' +
+      '<div class="record-header">' +
+        '<span class="record-date">📅 ' + r.date +
+          (badgeClass ? ' <span class="record-date-badge ' + badgeClass + '">' + dateLabel + '</span>' : '') +
+        '</span>' +
+      '</div>' +
+      '<div class="record-meta">' +
+        '<span class="tag">🏊 距离 <strong>' + r.distance + 'm' + km + '</strong></span>' +
+        '<span class="tag">⏱ 时长 <strong>' + r.duration + ' 分钟</strong></span>' +
+        paceHTML +
+      '</div>' +
+      (r.note ? '<div class="record-note">💬 ' + escapeHTML(r.note) + '</div>' : '') +
+      '<div class="record-actions">' +
+        '<button class="btn btn-ghost btn-sm btn-edit" data-id="' + r.id + '">✏️ 编辑</button>' +
+        '<button class="btn btn-ghost btn-sm btn-delete" data-id="' + r.id + '" style="color:var(--coral);border-color:var(--coral);">🗑 删除</button>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+function escapeHTML(str) {
+  var d = document.createElement('div');
+  d.appendChild(document.createTextNode(str));
+  return d.innerHTML;
+}
+
+function bindRecordEvents() {
+  var editBtns = recordList.querySelectorAll('.btn-edit');
+  for (var i = 0; i < editBtns.length; i++) {
+    editBtns[i].addEventListener('click', function(){
+      enterEditMode(this.getAttribute('data-id'));
+    });
+  }
+  var delBtns = recordList.querySelectorAll('.btn-delete');
+  for (var j = 0; j < delBtns.length; j++) {
+    delBtns[j].addEventListener('click', function(){
+      showDeleteConfirm(this.getAttribute('data-id'));
+    });
+  }
+}
+
+// ===================== 编辑 =====================
+
+function enterEditMode(id) {
+  var records = loadRecords();
+  var rec = null;
+  for (var i = 0; i < records.length; i++) {
+    if (records[i].id === id) { rec = records[i]; break; }
+  }
+  if (!rec) return;
+
+  editIdInput.value = rec.id;
+  distanceInput.value = rec.distance;
+  durationInput.value = rec.duration;
+  noteInput.value = rec.note;
+
+  submitBtn.textContent = '更新记录';
+  formTitle.textContent = '编辑记录';
+  cancelBtn.style.display = 'inline-flex';
+
+  distanceInput.classList.remove('invalid');
+  durationInput.classList.remove('invalid');
+  errDistance.textContent = '';
+  errDuration.textContent = '';
+
+  document.getElementById('formCard').scrollIntoView({ behavior: 'smooth' });
+  distanceInput.focus();
+}
+
+// ===================== 删除 =====================
+
+function showDeleteConfirm(id) {
+  pendingDeleteId = id;
+  confirmOverlay.classList.add('show');
+}
+
+function hideDeleteConfirm() {
+  pendingDeleteId = null;
+  confirmOverlay.classList.remove('show');
+}
+
+confirmCancel.addEventListener('click', hideDeleteConfirm);
+confirmOverlay.addEventListener('click', function(e){
+  if (e.target === confirmOverlay) hideDeleteConfirm();
+});
+
+confirmDelete.addEventListener('click', function(){
+  if (!pendingDeleteId) return;
+  var records = loadRecords();
+  records = records.filter(function(r){ return r.id !== pendingDeleteId; });
+  saveRecords(records);
+  hideDeleteConfirm();
+  resetForm();
+  renderAll();
+  showToast('记录已删除', 'info');
+});
+
+// ===================== 统一刷新 =====================
+
+/** 刷新所有 UI：统计、总结、列表 */
+function renderAll() {
+  updateStats();
+  renderSummary();
+  renderRecords();
+}
+
+// ===================== 初始化 =====================
+
+function init() {
+  renderAll();
+}
+
+init();
+</script>
+
+</body>
+</html>
